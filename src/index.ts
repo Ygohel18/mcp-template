@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { randomBytes, randomUUID } from "node:crypto";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import express from "express";
@@ -116,7 +117,7 @@ const main = async () => {
 				return res.status(400).json({ error: "Invalid client_id" });
 			}
 
-			const code = "auth_" + Math.random().toString(36).substring(2);
+			const code = "auth_" + randomBytes(24).toString("base64url");
 			oauthCodes.set(code, {
 				clientId: client_id as string,
 				redirectUri: redirect_uri as string,
@@ -150,7 +151,7 @@ const main = async () => {
 
 			oauthCodes.delete(code);
 
-			const accessToken = "at_" + Math.random().toString(36).substring(2);
+			const accessToken = "at_" + randomBytes(32).toString("base64url");
 			oauthTokens.set(accessToken, {
 				clientId: effectiveClientId,
 				expiresAt: Date.now() + 3600000 * 24 * 30 // 30 days
@@ -182,7 +183,7 @@ const main = async () => {
 		const sessions = new Map<string, any>();
 
 		const handleSSE = async (req: express.Request, res: express.Response) => {
-			const sessionId = Math.random().toString(36).substring(7);
+			const sessionId = randomUUID();
 
 			res.setHeader("Content-Type", "text/event-stream");
 			res.setHeader("Cache-Control", "no-cache, no-transform");
